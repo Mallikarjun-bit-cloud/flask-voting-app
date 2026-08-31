@@ -6,8 +6,8 @@ A lightweight Flask web application providing simple in-memory candidate voting 
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/flask-git-assignment.git](https://github.com/YOUR_USERNAME/flask-git-assignment.git)
-   cd flask-git-assignment
+   git clone [https://github.com/Mallikarjun-bit-cloud/flask-voting-app.git](https://github.com/mallikarjun-bit-cloud/flask-voting-app.git)
+   cd flask-voting-app
 Create and activate a virtual environment:
 Powershell: Admin : cd to project-folder>python -m venv venv
 source venv/bin/activate  # On Windows: .\venv\Scripts\activate
