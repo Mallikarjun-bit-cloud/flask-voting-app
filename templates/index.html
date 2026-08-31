@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteVerse | Next-Gen Voting Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Live App</div>
+            <h1>VoteVerse</h1>
+            <p>Real-time candidate voting powered by Flask REST API.</p>
+        </header>
+
+        
+        <div id="alertBox" class="alert hidden"></div>
+
+        <!-- Voting Cards Section code -->
+        <div class="card-grid">
+            <div class="card">
+                <h3>Alice Smith</h3>
+                <p>Team Innovation</p>
+                <button onclick="castVote('Alice')">Vote Alice</button>
+            </div>
+            <div class="card">
+                <h3>Bob Johnson</h3>
+                <p>Team Growth</p>
+                <button onclick="castVote('Bob')">Vote Bob</button>
+            </div>
+            <div class="card">
+                <h3>Charlie Lee</h3>
+                <p>Team Design</p>
+                <button onclick="castVote('Charlie')">Vote Charlie</button>
+            </div>
+        </div>
+
+        <!-- Custom Vote Input code -->
+        <div class="custom-vote-box">
+            <input type="text" id="customName" placeholder="Enter custom candidate name...">
+            <button onclick="submitCustomVote()">Cast Custom Vote</button>
+        </div>
+
+        <!-- coding for Live Scoreboard -->
+        <div class="scoreboard">
+            <div class="scoreboard-header">
+                <h2>Live Standings</h2>
+                <button class="btn-reset" onclick="resetVotes()">Reset Votes</button>
+            </div>
+            <div id="resultsList" class="results-list">
+                <p class="empty-state">No votes recorded yet. Cast your vote above!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchResults() {
+            const res = await fetch('/results');
+            const data = await res.json();
+            const list = document.getElementById('resultsList');
+            
+            if (Object.keys(data).length === 0) {
+                list.innerHTML = `<p class="empty-state">No votes recorded yet. Cast your vote above!</p>`;
+                return;
+            }
+
+            list.innerHTML = Object.entries(data).map(([name, count]) => `
+                <div class="result-row">
+                    <span>${name}</span>
+                    <span class="count-badge">${count} ${count === 1 ? 'Vote' : 'Votes'}</span>
+                </div>
+            `).join('');
+        }
+
+        async function castVote(name) {
+            const res = await fetch(`/vote/${encodeURIComponent(name)}`);
+            const data = await res.json();
+            showAlert(data.message, 'success');
+            fetchResults();
+        }
+
+        function submitCustomVote() {
+            const input = document.getElementById('customName');
+            const name = input.value.trim();
+            if (name) {
+                castVote(name);
+                input.value = '';
+            }
+        }
+
+        async function resetVotes() {
+            const res = await fetch('/reset');
+            const data = await res.json();
+            showAlert(data.message, 'danger');
+            fetchResults();
+        }
+
+        function showAlert(msg, type) {
+            const alert = document.getElementById('alertBox');
+            alert.textContent = msg;
+            alert.className = `alert ${type}`;
+            setTimeout(() => { alert.className = 'alert hidden'; }, 3000);
+        }
+
+        
+        fetchResults();
+    </script>
+</body>
+</html>
